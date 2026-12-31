@@ -16,32 +16,31 @@ import java.time.Duration
 @Configuration(proxyBeanMethods = false)
 class FraudDetectionTopologyConfig(
     @param:Value($$"${transaction-topic.name}") private val transactionTopic: String,
-    @param:Value($$"${fraud-alert-topic.name}") private val fraudAlertTopic: String
+    @param:Value($$"${fraud-alert-topic.name}") private val fraudAlertTopic: String,
 ) {
     @Bean
     fun defaultTopology(builder: StreamsBuilder): KStream<String, Transaction> {
-        val stream: KStream<String, Transaction> = builder.stream(
-            transactionTopic
-            //Consumed.with(Serdes.String(), JsonSerde(Transaction::class.java)) only required when KafkaStreamsConfiguration is missing
-        )
+        val stream: KStream<String, Transaction> =
+            builder.stream(
+                transactionTopic,
+                // Consumed.with(Serdes.String(), JsonSerde(Transaction::class.java)) only required when KafkaStreamsConfiguration is missing
+            )
 
         stream
             .groupBy(
                 { _, transaction -> transaction.accountId },
-                Grouped.with(Serdes.String(), JacksonJsonSerde(Transaction::class.java))
-            )
-            .windowedBy(TimeWindows.ofSizeWithNoGrace(Duration.ofHours(1)))
+                Grouped.with(Serdes.String(), JacksonJsonSerde(Transaction::class.java)),
+            ).windowedBy(TimeWindows.ofSizeWithNoGrace(Duration.ofHours(1)))
             .aggregate(
                 { FraudMetrics() },
                 { _, transaction, metrics ->
                     FraudMetrics(
                         metrics.transactionCount + 1,
-                        metrics.totalAmount + transaction.amount
+                        metrics.totalAmount + transaction.amount,
                     )
                 },
-                Materialized.with(Serdes.String(), JacksonJsonSerde(FraudMetrics::class.java))
-            )
-            .suppress(Suppressed.untilWindowCloses(Suppressed.BufferConfig.unbounded()))
+                Materialized.with(Serdes.String(), JacksonJsonSerde(FraudMetrics::class.java)),
+            ).suppress(Suppressed.untilWindowCloses(Suppressed.BufferConfig.unbounded()))
             .toStream()
             .filter { _, metrics -> metrics.shouldAlert }
             .map { windowedKey, metrics ->
@@ -49,12 +48,12 @@ class FraudDetectionTopologyConfig(
                     windowedKey.key(),
                     FraudAlert(
                         accountId = windowedKey.key(),
-                        totalAmount = metrics.totalAmount
-                    )
+                        totalAmount = metrics.totalAmount,
+                    ),
                 )
             }.to(
                 fraudAlertTopic,
-                Produced.with(Serdes.String(), JacksonJsonSerde(FraudAlert::class.java))
+                Produced.with(Serdes.String(), JacksonJsonSerde(FraudAlert::class.java)),
             )
 
         return stream

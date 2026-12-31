@@ -11,13 +11,13 @@ import org.springframework.kafka.config.StreamsBuilderFactoryBeanConfigurer
 @EnableKafka
 @Configuration(proxyBeanMethods = false)
 class KafkaConfig {
-
     @Bean
-    fun configurer() = StreamsBuilderFactoryBeanConfigurer { builderFactoryBean ->
-        builderFactoryBean.setStateListener { newState, oldState ->
-            log.info("State transition from {} to {}", oldState, newState)
+    fun configurer() =
+        StreamsBuilderFactoryBeanConfigurer { builderFactoryBean ->
+            builderFactoryBean.setStateListener { newState, oldState ->
+                log.info("State transition from {} to {}", oldState, newState)
+            }
         }
-    }
 
     companion object {
         private val log = loggerFor<KafkaConfig>()
