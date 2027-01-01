@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component
 @Component
 @Profile("!topology-test")
 class FraudAlertListener(
-    private val fraudAlertService: FraudAlertService
+    private val fraudAlertService: FraudAlertService,
 ) {
     @KafkaListener(
         id = "fraudAlertListener",
@@ -27,7 +27,7 @@ class FraudAlertListener(
     ) {
         withLoggingContext(
             "received-key" to receivedKey,
-            "accountId" to fraudAlert.accountId
+            "accountId" to fraudAlert.accountId,
         ) {
             log.info("listenForFraudAlert received fraud alert: {}", kv("amount", fraudAlert.totalAmount))
             fraudAlertService.handleFraudAlert(fraudAlert)

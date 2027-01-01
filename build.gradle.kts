@@ -8,9 +8,10 @@ plugins {
 group = "no.roar"
 version = "0.0.1-SNAPSHOT"
 
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
+kotlin {
+    jvmToolchain(25)
+    compilerOptions {
+        freeCompilerArgs.add("-Xjsr305=strict")
     }
 }
 
@@ -38,12 +39,6 @@ dependencies {
         exclude(module = "mockito-core")
     }
     testImplementation("org.springframework.kafka:spring-kafka-test")
-}
-
-kotlin {
-    compilerOptions {
-        freeCompilerArgs.addAll("-Xjsr305=strict")
-    }
 }
 
 tasks.named<Test>("test") {

@@ -6,7 +6,12 @@ import no.roar.kafka.streams.model.Transaction
 import org.apache.kafka.common.serialization.Serdes
 import org.apache.kafka.streams.KeyValue
 import org.apache.kafka.streams.StreamsBuilder
-import org.apache.kafka.streams.kstream.*
+import org.apache.kafka.streams.kstream.Grouped
+import org.apache.kafka.streams.kstream.KStream
+import org.apache.kafka.streams.kstream.Materialized
+import org.apache.kafka.streams.kstream.Produced
+import org.apache.kafka.streams.kstream.Suppressed
+import org.apache.kafka.streams.kstream.TimeWindows
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -33,10 +38,10 @@ class FraudDetectionTopologyConfig(
             ).windowedBy(TimeWindows.ofSizeWithNoGrace(Duration.ofHours(1)))
             .aggregate(
                 { FraudMetrics() },
-                { _, transaction, metrics ->
+                { _, transaction, (val transactionCount, val totalAmount) ->
                     FraudMetrics(
-                        metrics.transactionCount + 1,
-                        metrics.totalAmount + transaction.amount,
+                        transactionCount + 1,
+                        totalAmount + transaction.amount,
                     )
                 },
                 Materialized.with(Serdes.String(), JacksonJsonSerde(FraudMetrics::class.java)),

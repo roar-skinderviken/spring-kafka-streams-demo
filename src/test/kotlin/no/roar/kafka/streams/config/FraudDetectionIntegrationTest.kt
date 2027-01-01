@@ -24,21 +24,21 @@ import kotlin.time.Duration.Companion.seconds
 @EmbeddedKafka(topics = ["transaction", "fraud-alert"])
 class FraudDetectionIntegrationTest(
     transactionKafkaTemplate: KafkaTemplate<String, Transaction>,
-    @MockkBean private val mockFraudAlertService: FraudAlertService
+    @MockkBean private val mockFraudAlertService: FraudAlertService,
 ) : StringSpec({
 
-    "given list of transactions with combined values above threshold expect 2 calls to handleFraudAlert" {
-        every { mockFraudAlertService.handleFraudAlert(any<FraudAlert>()) } just Runs
+        "given list of transactions with combined values above threshold expect 2 calls to handleFraudAlert" {
+            every { mockFraudAlertService.handleFraudAlert(any<FraudAlert>()) } just Runs
 
-        sendTestTransactionsUsingKafkaTemplate(
-            transactionKafkaTemplate,
-            timeOffsetsForTwoHours
-        )
+            sendTestTransactionsUsingKafkaTemplate(
+                transactionKafkaTemplate,
+                timeOffsetsForTwoHours,
+            )
 
-        eventually(10.seconds) {
-            verify(atLeast = 1) {
-                mockFraudAlertService.handleFraudAlert(isNull(inverse = true))
+            eventually(10.seconds) {
+                verify(atLeast = 1) {
+                    mockFraudAlertService.handleFraudAlert(isNull(inverse = true))
+                }
             }
         }
-    }
-})
+    })
