@@ -1,19 +1,17 @@
 [versions]
 # plugins
-spring-boot-version = "4.1.1"
+spring-boot-version = "4.2.1"
 dependency-management-version = "1.1.7"
-kotlin-version = "2.4.10"
+kotlin-version = "2.5.0"
 
 # test
-mockk-version = "1.14.11"
-kotest-version = "6.1.11"
+mockk-version = "1.14.13"
+kotest-version = "6.3.0"
 springmockk-version = "5.0.1"
-jackson-module-kotlin-version = "3.2.2"
+jackson-module-kotlin-version = "3.3.1"
 
 # Logging
-slf4j-version = "2.0.18"
 logstash-logback-encoder-version = "9.0"
-logback-classic-version = "1.5.32"
 
 [libraries]
 jackson-module-kotlin = { module = "tools.jackson.module:jackson-module-kotlin", version.ref = "jackson-module-kotlin-version" }
@@ -26,10 +24,7 @@ mockk = { module = "io.mockk:mockk-jvm", version.ref = "mockk-version" }
 springmockk = { module = "com.ninja-squad:springmockk", version.ref = "springmockk-version" }
 
 # logging
-slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j-version" }
-jul-to-slf4j = { module = "org.slf4j:jul-to-slf4j", version.ref = "slf4j-version" }
 logstash-logback-encoder = { module = "net.logstash.logback:logstash-logback-encoder", version.ref = "logstash-logback-encoder-version" }
-logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback-classic-version" }
 
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin-version" }

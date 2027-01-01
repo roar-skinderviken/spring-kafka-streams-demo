@@ -25,10 +25,7 @@ dependencies {
     runtimeOnly(libs.jackson.module.kotlin)
 
     // logging
-    implementation(libs.slf4j.api)
-    implementation(libs.jul.to.slf4j)
     implementation(libs.logstash.logback.encoder)
-    runtimeOnly(libs.logback.classic)
 
     // test
     testImplementation(libs.kotest.runner.junit5)
